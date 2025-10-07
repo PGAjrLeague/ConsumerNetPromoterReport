@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Individual Facility NPS Report Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .generator-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        .generator-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 30px;
+        }
+        
+        .generator-header h1 {
+            font-size: 28px;
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+        
+        .generator-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .upload-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-section.dragover {
+            background: linear-gradient(135deg, #e6f3ff 0%, #d1e7ff 100%);
+            border-color: #2d5a87;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+        
+        .upload-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #1e3a5f;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .upload-button:hover {
+            background: #2d5a87;
+            transform: translateY(-1px);
+        }
+        
+        #file-input {
+            display: none;
+        }
+        
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #d4f4dd;
+            border-radius: 8px;
+            color: #0d7a2d;
+            display: none;
+        }
+        
+        .controls {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .control-group {
+            margin: 15px 0;
+        }
+        
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .control-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #1e3a5f;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2d5a87;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .output-section {
+            margin: 30px 0;
+        }
+        
+        .output-section h2 {
+            font-size: 20px;
+            color: #1e3a5f;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .report-preview {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .email-preview {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .copy-button {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .copy-button:hover {
+            background: #138496;
+        }
+        
+        /* Report Styles */
+        .report-header {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+            margin: -30px -30px 30px -30px;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .report-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .report-header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        
+        .facility-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .facility-info h2 {
+            font-size: 22px;
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+        
+        .facility-info .details {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .section {
+            margin: 30px 0;
+        }
+        
+        .section h3 {
+            font-size: 18px;
+            color: #1e3a5f;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .nps-summary {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%);
+            padding: 35px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .nps-score-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .nps-score-number {
+            font-size: 72px;
+            font-weight: 800;
+            margin-right: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: -2px;
+        }
+        
+        .nps-label {
+            text-align: left;
+        }
+        
+        .nps-label-title {
+            font-size: 16px;
+            color: #4a5568;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .nps-label-desc {
+            font-size: 14px;
+            color: #718096;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+        
+        .chart-bar {
+            display: flex;
+            height: 60px;
+            border-radius: 30px;
+            overflow: hidden;
+            margin: 25px auto;
+            max-width: 600px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            background: #e2e8f0;
+            position: relative;
+        }
+        
+        .chart-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            position: relative;
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .chart-segment.promoter { 
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        }
+        .chart-segment.passive { 
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+        .chart-segment.detractor { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .chart-segment:hover {
+            filter: brightness(1.1);
+            z-index: 1;
+        }
+        
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            margin-right: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        
+        .feedback-item {
+            background: white;
+            border-left: 3px solid #2d5a87;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .no-feedback {
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .disclosure {
+            background: #f0f7ff;
+            border-left: 4px solid #2d5a87;
+            padding: 15px 20px;
+            margin: 40px 0 20px 0;
+            font-size: 12px;
+            color: #555;
+            font-style: italic;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.06);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--stat-color) 0%, var(--stat-color-light) 100%);
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .stat-box:nth-child(1) {
+            --stat-color: #16a34a;
+            --stat-color-light: #22c55e;
+        }
+        
+        .stat-box:nth-child(2) {
+            --stat-color: #f59e0b;
+            --stat-color-light: #fbbf24;
+        }
+        
+        .stat-box:nth-child(3) {
+            --stat-color: #dc2626;
+            --stat-color-light: #ef4444;
+        }
+        
+        .stat-number {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--stat-color) 0%, var(--stat-color-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1e3a5f;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media print {
+            body { background: white; padding: 0; }
+            .generator-container { box-shadow: none; }
+            .upload-section { display: none; }
+            .controls { display: none; }
+            .button-group { display: none; }
+            .output-section > h2 { display: none; }
+            .email-preview { display: none; }
+            .generator-header { display: none; }
+            .copy-button { display: none; }
+            .error-message { display: none; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="generator-container">
+        <div class="generator-header">
+            <h1>Individual NPS Report Generator</h1>
+            <p>Generate personalized reports and emails for each facility</p>
+        </div>
+        
+        <div class="upload-section" id="upload-section">
+            <div class="upload-icon">📊</div>
+            <h3>Upload Your Data File</h3>
+            <p style="color: #666; margin: 10px 0;">Accepts CSV or Excel (.xlsx, .xls) files</p>
+            <label for="file-input" class="upload-button">Choose File</label>
+            <input type="file" id="file-input" accept=".csv,.xlsx,.xls">
+            <p style="color: #999; margin-top: 15px; font-size: 12px;">Or drag and drop your file here</p>
+            <div id="file-info" class="file-info"></div>
+        </div>
+        
+        <div id="error-message" class="error-message"></div>
+        
+        <div class="controls" id="controls">
+            <div class="control-group">
+                <label for="facility-select">Select Facility:</label>
+                <select id="facility-select">
+                    <option value="">Choose a facility...</option>
+                </select>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="generateReport()">Generate Report & Email</button>
+                <button class="btn-secondary" onclick="printReport()">Save as PDF</button>
+                <button class="btn-success" onclick="resetUpload()">Upload New File</button>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h2>Generated Report</h2>
+            <div id="report-preview" class="report-preview"></div>
+        </div>
+        
+        <div class="output-section">
+            <h2>Generated Email</h2>
+            <button class="copy-button" onclick="copyEmail()" style="display: none;" id="copy-email-btn">Copy Email to Clipboard</button>
+            <div id="email-preview" class="email-preview"></div>
+        </div>
+    </div>
+    
+    <script>
+        let facilityData = {};
+        let currentFileName = '';
+        
+        // Setup drag and drop
+        const uploadSection = document.getElementById('upload-section');
+        const fileInput = document.getElementById('file-input');
+        
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+        
+        uploadSection.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+        });
+        
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            currentFileName = file.name;
+            const fileInfo = document.getElementById('file-info');
+            fileInfo.innerHTML = `✅ File loaded: <strong>${file.name}</strong>`;
+            fileInfo.style.display = 'block';
+            
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            
+            if (fileExtension === 'csv') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        processCSV(e.target.result);
+                    } catch (error) {
+                        showError('Error processing CSV file. Please check the file format.');
+                    }
+                };
+                reader.readAsText(file);
+            } else if (['xlsx', 'xls'].includes(fileExtension)) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        processExcel(e.target.result);
+                    } catch (error) {
+                        showError('Error processing Excel file. Please check the file format.');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                showError('Please upload a CSV or Excel file (.csv, .xlsx, .xls)');
+            }
+        }
+        
+        function processCSV(csvContent) {
+            const results = Papa.parse(csvContent, {
+                header: true,
+                dynamicTyping: true,
+                skipEmptyLines: true,
+                transformHeader: (header) => header.trim()
+            });
+            
+            if (results.errors.length > 0) {
+                console.warn('CSV parsing warnings:', results.errors);
+            }
+            
+            processData(results.data);
+        }
+        
+        function processExcel(arrayBuffer) {
+            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            const sheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+            const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
+                raw: false,
+                defval: ''
+            });
+            
+            // Clean headers
+            const cleanedData = jsonData.map(row => {
+                const cleanRow = {};
+                for (const key in row) {
+                    const cleanKey = key.trim();
+                    cleanRow[cleanKey] = row[key];
+                }
+                return cleanRow;
+            });
+            
+            processData(cleanedData);
+        }
+        
+        function processData(data) {
+            facilityData = {};
+            
+            // Filter out empty rows and group by facility
+            data.forEach(row => {
+                // Try different possible column names for Program Name
+                const programName = row['Program Name'] || row['Program Name '] || '';
+                const facilityName = row['Facility Name'];
+                
+                if (facilityName && facilityName.trim()) {
+                    if (!facilityData[facilityName]) {
+                        facilityData[facilityName] = {
+                            programName: programName.trim(),
+                            coachName: row['Coach Name'] || '',
+                            coachEmail: row['Coach email'] || row['Coach Email'] || '',
+                            responses: []
+                        };
+                    }
+                    facilityData[facilityName].responses.push(row);
+                }
+            });
+            
+            if (Object.keys(facilityData).length === 0) {
+                showError('No facility data found in the file. Please check that your file contains a "Facility Name" column.');
+                return;
+            }
+            
+            // Populate dropdown
+            const select = document.getElementById('facility-select');
+            select.innerHTML = '<option value="">Choose a facility...</option>';
+            
+            // Sort facilities by name
+            const sortedFacilities = Object.keys(facilityData).sort();
+            
+            sortedFacilities.forEach(facility => {
+                const option = document.createElement('option');
+                option.value = facility;
+                const nps = calculateNPS(facilityData[facility].responses);
+                option.textContent = `${facility} (NPS: ${nps.score})`;
+                select.appendChild(option);
+            });
+            
+            // Show controls and hide upload section
+            document.getElementById('controls').style.display = 'block';
+            uploadSection.style.display = 'none';
+            hideError();
+        }
+        
+        function calculateNPS(responses) {
+            const total = responses.length;
+            if (total === 0) return { score: 0, promoters: 0, passives: 0, detractors: 0 };
+            
+            const promoters = responses.filter(r => r['Net Promoter Label'] === 'Promoter').length;
+            const passives = responses.filter(r => r['Net Promoter Label'] === 'Passive').length;
+            const detractors = responses.filter(r => r['Net Promoter Label'] === 'Detractor').length;
+            
+            const score = Math.round(((promoters - detractors) / total) * 100);
+            
+            return {
+                score,
+                promoters,
+                passives,
+                detractors,
+                total,
+                promoterPct: Math.round((promoters / total) * 100),
+                passivePct: Math.round((passives / total) * 100),
+                detractorPct: Math.round((detractors / total) * 100)
+            };
+        }
+        
+        function generateReport() {
+            const select = document.getElementById('facility-select');
+            const facilityName = select.value;
+            
+            if (!facilityName) {
+                alert('Please select a facility');
+                return;
+            }
+            
+            const data = facilityData[facilityName];
+            const nps = calculateNPS(data.responses);
+            
+            // Generate Report HTML
+            const reportHTML = createReportHTML(facilityName, data, nps);
+            document.getElementById('report-preview').innerHTML = reportHTML;
+            document.getElementById('report-preview').style.display = 'block';
+            
+            // Generate Email
+            const emailText = createEmail(facilityName, data, nps);
+            document.getElementById('email-preview').textContent = emailText;
+            document.getElementById('email-preview').style.display = 'block';
+            document.getElementById('copy-email-btn').style.display = 'inline-block';
+        }
+        
+        function createReportHTML(facilityName, data, nps) {
+            const { programName, coachName, coachEmail, responses } = data;
+            
+            // Get feedback
+            const allFeedback = responses
+                .filter(r => r['Comments'] && r['Comments'].toString().trim())
+                .map(r => r['Comments'].toString().trim());
+            
+            const promoterFeedback = responses
+                .filter(r => r['Net Promoter Label'] === 'Promoter' && r['Comments'] && r['Comments'].toString().trim())
+                .map(r => r['Comments'].toString().trim());
+            
+            const passiveFeedback = responses
+                .filter(r => r['Net Promoter Label'] === 'Passive' && r['Comments'] && r['Comments'].toString().trim())
+                .map(r => r['Comments'].toString().trim());
+            
+            const detractorFeedback = responses
+                .filter(r => r['Net Promoter Label'] === 'Detractor' && r['Comments'] && r['Comments'].toString().trim())
+                .map(r => r['Comments'].toString().trim());
+            
+            const npsColor = nps.score >= 70 ? '#16a34a' : nps.score >= 50 ? '#f59e0b' : '#dc2626';
+            const npsGradient = nps.score >= 70 ? 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)' : 
+                               nps.score >= 50 ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)' : 
+                               'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+            const npsCategory = nps.score >= 70 ? 'Outstanding' : nps.score >= 50 ? 'Strong' : 'Baseline';
+            
+            return `
+                <div class="report-header">
+                    <h1>Net Promoter Score Report</h1>
+                    <p>PGA Jr. League 2025</p>
+                </div>
+                
+                <div class="facility-info">
+                    <h2>${programName || facilityName}</h2>
+                    <div class="details">
+                        <strong>Coach:</strong> ${coachName}<br>
+                        <strong>Email:</strong> ${coachEmail}
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>Executive Summary</h3>
+                    <div class="nps-summary">
+                        <div class="nps-score-display">
+                            <div class="nps-score-number" style="background: ${npsGradient}; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${nps.score}</div>
+                            <div class="nps-label">
+                                <div class="nps-label-title">NET PROMOTER SCORE</div>
+                                <div class="nps-label-desc">${npsCategory} Performance</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-number">${nps.promoters}</div>
+                                <div class="stat-label">Promoters</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number">${nps.passives}</div>
+                                <div class="stat-label">Passives</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number">${nps.detractors}</div>
+                                <div class="stat-label">Detractors</div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-bar">
+                            ${nps.promoterPct > 0 ? `<div class="chart-segment promoter" style="width: ${nps.promoterPct}%">${nps.promoterPct}%</div>` : ''}
+                            ${nps.passivePct > 0 ? `<div class="chart-segment passive" style="width: ${nps.passivePct}%">${nps.passivePct}%</div>` : ''}
+                            ${nps.detractorPct > 0 ? `<div class="chart-segment detractor" style="width: ${nps.detractorPct}%">${nps.detractorPct}%</div>` : ''}
+                        </div>
+                        
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%)"></div>
+                                Promoters (${nps.promoterPct}%)
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)"></div>
+                                Passives (${nps.passivePct}%)
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%)"></div>
+                                Detractors (${nps.detractorPct}%)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${allFeedback.length > 0 ? `
+                    <div class="section">
+                        <h3>Detailed Consumer Feedback</h3>
+                        ${allFeedback.map(feedback => `
+                            <div class="feedback-item">${escapeHtml(feedback)}</div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+                
+                <div class="section">
+                    <h3>Thematic Summary</h3>
+                    
+                    ${(promoterFeedback.length > 0 || passiveFeedback.length > 0) ? `
+                        <h4 style="margin: 20px 0 10px 0; color: #0d7a2d;">Promoter & Passive Feedback</h4>
+                        ${[...promoterFeedback, ...passiveFeedback].map(feedback => `
+                            <div class="feedback-item">${escapeHtml(feedback)}</div>
+                        `).join('')}
+                    ` : ''}
+                    
+                    ${detractorFeedback.length > 0 ? `
+                        <h4 style="margin: 20px 0 10px 0; color: #dc3545;">Detractor Feedback</h4>
+                        ${detractorFeedback.map(feedback => `
+                            <div class="feedback-item">${escapeHtml(feedback)}</div>
+                        `).join('')}
+                    ` : ''}
+                    
+                    ${allFeedback.length === 0 ? '<div class="no-feedback">No written feedback was provided for this facility</div>' : ''}
+                </div>
+                
+                <div class="disclosure">
+                    This report was generated with the assistance of AI and reviewed for accuracy by your Player Engagement Consultant.
+                </div>
+            `;
+        }
+        
+        function createEmail(facilityName, data, nps) {
+            const { programName, coachName, coachEmail } = data;
+            
+            const npsCategory = nps.score >= 70 ? 'outstanding' : nps.score >= 50 ? 'strong' : 'baseline';
+            const npsMessage = nps.score >= 70 
+                ? `Congratulations! Your program achieved an outstanding NPS of ${nps.score}, placing you among the top-performing facilities. This exceptional score reflects the positive impact you're having on young golfers and their families.`
+                : nps.score >= 50
+                ? `Your program achieved a strong NPS of ${nps.score}, demonstrating solid satisfaction among players and parents. This positive score shows you have a good foundation with clear opportunities for continued growth.`
+                : `Your program's NPS of ${nps.score} provides a baseline for improvement and growth. The feedback included offers valuable insights into specific areas where targeted enhancements can make a meaningful difference in player and parent satisfaction.`;
+            
+            return `To: ${coachEmail}
+Subject: Your 2025 PGA Jr. League NPS Report - ${programName || facilityName}
+
+Dear ${coachName},
+
+I hope this message finds you well. I'm pleased to share your personalized 2025 PGA Jr. League Net Promoter Score (NPS) Report for ${programName || facilityName}.
+
+${npsMessage}
+
+What's Included in Your Report:
+• Your facility's NPS score and breakdown (${nps.promoters} promoters, ${nps.passives} passives, ${nps.detractors} detractors)
+• Visual representation of response distribution
+• Word-for-word consumer feedback from parents and players
+• Thematic analysis of feedback by category
+• Actionable insights for program enhancement
+
+Recommended Next Steps:
+This report serves as an excellent foundation for your program planning and SWOT analysis. Consider using the consumer feedback to:
+• Identify and amplify your program's key strengths
+• Address specific areas of concern raised by detractors
+• Develop action plans for converting passive respondents into promoters
+• Share positive feedback with your coaching staff and volunteers
+
+The detailed feedback provides actionable insights that can help enhance player experience, increase retention, and strengthen your program's reputation in the community.
+
+Please don't hesitate to reach out if you have any questions about your report or would like to discuss strategies for improving your NPS score. I'm here to support your program's continued success.
+
+Best regards,
+
+P.S. The attached PDF contains your complete facility report. For the best viewing experience, please open it in a PDF reader rather than a web browser.`;
+        }
+        
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+        
+        function printReport() {
+            const facilityName = document.getElementById('facility-select').value;
+            if (!facilityName) {
+                alert('Please generate a report first');
+                return;
+            }
+            
+            // Hide controls and email for printing
+            const originalTitle = document.title;
+            document.title = `${facilityName} - NPS Report 2025`;
+            
+            window.print();
+            
+            // Restore title
+            document.title = originalTitle;
+        }
+        
+        function copyEmail() {
+            const emailText = document.getElementById('email-preview').textContent;
+            navigator.clipboard.writeText(emailText).then(() => {
+                const btn = document.getElementById('copy-email-btn');
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.style.background = '#28a745';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '#17a2b8';
+                }, 2000);
+            }).catch(() => {
+                alert('Failed to copy. Please select and copy manually.');
+            });
+        }
+        
+        function resetUpload() {
+            facilityData = {};
+            currentFileName = '';
+            document.getElementById('file-input').value = '';
+            document.getElementById('file-info').style.display = 'none';
+            document.getElementById('controls').style.display = 'none';
+            document.getElementById('upload-section').style.display = 'block';
+            document.getElementById('report-preview').style.display = 'none';
+            document.getElementById('email-preview').style.display = 'none';
+            document.getElementById('copy-email-btn').style.display = 'none';
+            hideError();
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('error-message').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
