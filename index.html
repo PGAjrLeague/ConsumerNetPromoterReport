@@ -499,14 +499,52 @@
         @media print {
             body { background: white; padding: 0; }
             .generator-container { box-shadow: none; }
-            .upload-section { display: none; }
-            .controls { display: none; }
-            .button-group { display: none; }
-            .output-section > h2 { display: none; }
-            .email-preview { display: none; }
-            .generator-header { display: none; }
-            .copy-button { display: none; }
-            .error-message { display: none; }
+            .upload-section { display: none !important; }
+            .controls { display: none !important; }
+            .button-group { display: none !important; }
+            .output-section > h2 { display: none !important; }
+            .email-preview { display: none !important; }
+            .generator-header { display: none !important; }
+            .copy-button { display: none !important; }
+            .error-message { display: none !important; }
+            #email-section { display: none !important; }
+            
+            /* Better page breaks */
+            .report-preview {
+                page-break-inside: avoid;
+            }
+            
+            .section {
+                page-break-inside: avoid;
+            }
+            
+            .feedback-item {
+                page-break-inside: avoid;
+            }
+            
+            .nps-summary {
+                page-break-inside: avoid;
+            }
+            
+            .facility-info {
+                page-break-after: avoid;
+            }
+            
+            /* Ensure header and first section stay together */
+            .report-header {
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+            
+            /* Keep feedback sections together when possible */
+            h4 {
+                page-break-after: avoid;
+            }
+            
+            .disclosure {
+                page-break-before: avoid;
+                margin-top: 30px;
+            }
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
@@ -551,7 +589,7 @@
             <div id="report-preview" class="report-preview"></div>
         </div>
         
-        <div class="output-section">
+        <div class="output-section" id="email-section">
             <h2>Generated Email</h2>
             <button class="copy-button" onclick="copyEmail()" style="display: none;" id="copy-email-btn">Copy Email to Clipboard</button>
             <div id="email-preview" class="email-preview"></div>
